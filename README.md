@@ -1,9 +1,6 @@
-# RSI Extraction Service
+# RSI Service: Building Robust Document Ingestion, Extraction & Retrieval Pipelines
 
 Graph-aware extraction and retrieval service for government PDF reports.
-
-Detailed technical documentation:
-- `docs/RSI_Service_Detailed_Documentation.md`
 
 ## Features
 
@@ -36,11 +33,11 @@ Detailed technical documentation:
 
 ```bash
 export PYTHONPATH=src
-python3 -m rsi_service.cli ingest "IR Year Book 2023-24-English.pdf"
-python3 -m rsi_service.cli purge <document_id>
-python3 -m rsi_service.cli query <document_id> "passenger earnings 2023-24"
-python3 -m rsi_service.cli rag <document_id> "what is passenger earnings in 2023-24"
-python3 -m rsi_service.cli evaluate --gold-cells gold.csv --pred-cells pred.csv
+python3 -m pip install -r requirements.txt
+export RSI_GEMINI_API_KEY=<your_api_key>
+export RSI_GEMINI_MODEL=gemini-2.5-flash
+export RSI_RAG_GENERATOR=gemini
+python3 -m rsi_service.cli ingest "echapter.pdf" --document-id doc_economic_survey
 python3 -m rsi_service.cli serve --port 8000
 ```
 
@@ -54,33 +51,13 @@ export RSI_CHROMA_COLLECTION=rsi_chunks
 
 If `chromadb` is not installed, the service automatically falls back to `sqlite`.
 
-Gemini-backed RAG generation:
-
-```bash
-python3 -m pip install -r requirements.txt
-export RSI_GEMINI_API_KEY=<your_api_key>
-export RSI_GEMINI_MODEL=gemini-2.5-flash
-export RSI_RAG_GENERATOR=gemini
-```
-
 ## API
 
-- `GET /health`
-- `POST /ingest` with body `{ "pdf_path": "...", "document_id": "..." }`
-- `GET /query?document_id=...&q=...`
-- `GET /query/rag?document_id=...&q=...&generator=gemini&strict_generation=true`
 - `GET /llm/status`
+- `POST /ingest` with body `{ "pdf_path": "...", "document_id": "..." }`
+- `GET /query/rag?document_id=...&q=...&generator=gemini&strict_generation=true`
+
 
 Notes:
 - After upgrading retrieval graph schema/logic, re-ingest a document once so graph links are refreshed for recursive graph RAG.
 - With `generator=gemini`, `strict_generation=true` enforces actual LLM generation. If generation fails, API returns `502` instead of silent fallback.
-
-## Exports
-
-Created under `data/exports/`:
-
-- `<document_id>.json`
-- `<document_id>_cells.csv`
-- `<document_id>_facts.csv`
-- `<document_id>_table_key_values.csv`
-- `<document_id>_coord_values.csv` (`(row_idx,col_idx) -> value`)
