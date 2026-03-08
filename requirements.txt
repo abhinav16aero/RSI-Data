@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+pydantic
+sqlalchemy
+numpy
+networkx
+pandas
+opencv-python
+pypdf
+pytest
+google-generativeai
+chromadb
